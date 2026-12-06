@@ -31,6 +31,8 @@ export default function HomePage() {
   const [tickCount, setTickCount] = useState(0);
   const [population, setPopulation] = useState<{ alive: number; births: number; cap: number } | null>(null);
   const [lightLevel, setLightLevel] = useState(1);
+  const [lightPhase, setLightPhase] = useState<'day' | 'night' | null>(null);
+  const [season, setSeason] = useState<{ year: number; season: string; dayOfSeason: number } | null>(null);
   const [climate, setClimate] = useState<{ weather: string; temperatureC: number } | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [tickMs, setTickMs] = useState(200);
@@ -103,6 +105,8 @@ export default function HomePage() {
           setPopulation(tickInfo.birthCount !== undefined && tickInfo.populationCap !== undefined
             ? { alive: tickInfo.agentCount, births: tickInfo.birthCount, cap: tickInfo.populationCap } : null);
           setLightLevel(tickInfo.light?.level ?? 1);
+          setLightPhase(tickInfo.light?.phase ?? null);
+          setSeason(tickInfo.season ?? null);
           setClimate(tickInfo.weather && tickInfo.temperatureC !== undefined
             ? { weather: tickInfo.weather, temperatureC: tickInfo.temperatureC } : null);
           setTickMs(tickInfo.tickMs);
@@ -185,6 +189,7 @@ export default function HomePage() {
         <div className="pointer-events-none absolute left-3 z-20 flex flex-col gap-2 md:left-4" style={{ top: 'calc(env(safe-area-inset-top) + 12px)' }}>
           <button onClick={() => setFinderOpen(true)} className="pointer-events-auto min-h-11 rounded-xl border border-amber-300/60 bg-gray-900/95 px-4 text-sm font-semibold text-amber-200 shadow-lg">Find agent</button>
           <button onClick={() => setMobilePanelOpen(value => !value)} className="pointer-events-auto min-h-11 rounded-xl border border-white/20 bg-gray-900/95 px-4 text-sm font-semibold text-white shadow-lg md:hidden">{mobilePanelOpen ? 'Hide details' : 'Layers & details'}</button>
+          {season && <span className="w-fit rounded-lg border border-white/20 bg-gray-900/85 px-3 py-1.5 text-xs font-medium capitalize text-white shadow-lg">{season.season} · Year {season.year}</span>}
         </div>
         {agentMessage && <div role="status" className="absolute bottom-16 left-3 right-3 z-20 rounded-lg bg-gray-900/95 p-3 text-sm text-amber-200 md:right-auto">{agentMessage}</div>}
       </main>
@@ -209,6 +214,8 @@ export default function HomePage() {
         showClusterExtents={showClusterExtents}
         onToggleClusterExtents={setShowClusterExtents}
         tickCount={tickCount}
+        lightPhase={lightPhase}
+        season={season}
         population={population}
         climate={climate}
         onShowTutorial={() => setShowTutorial(true)}

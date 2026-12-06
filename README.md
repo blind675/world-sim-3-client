@@ -37,6 +37,7 @@ Agent movement follows the server's path and tick timing between viewport update
 The milestone 3 backend can traverse several adjacent path cells per movement step. The viewer animates each segment along the actual route, including bends and wrapped edges, and displays the simulated day and time from the backend's 360-tick clock.
 
 The daily-rhythm backend reports ambient light and each agent's effective vision range. The web map dims terrain at night while keeping routes and entities readable, and the selected-agent panel shows its sleep preference and current/base vision. Older backend responses remain viewable without these optional fields.
+The seasonal backend adds a year and season to simulation details and a small badge by the map. Seasonal daylight drives the existing map dimming and agent vision; local agent temperature also includes latitude. Older backend responses remain viewable.
 
 The climate backend also reports the day's weather, sea-level air temperature, and each agent's local temperature. The viewer shows these read-only values in the simulation and selected-agent panels when available.
 The selected-agent panel also shows the ground-bird species, life stage, simulated age, and lifespan potential when the milestone 8 backend is available. These optional fields keep the viewer compatible with older backend deployments.

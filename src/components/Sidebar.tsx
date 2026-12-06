@@ -32,6 +32,8 @@ interface Props {
   showClusterExtents: boolean;
   onToggleClusterExtents: (v: boolean) => void;
   tickCount: number;
+  lightPhase: 'day' | 'night' | null;
+  season: { year: number; season: string; dayOfSeason: number } | null;
   population: { alive: number; births: number; cap: number } | null;
   climate: { weather: string; temperatureC: number } | null;
   onShowTutorial: () => void;
@@ -281,6 +283,8 @@ export default function Sidebar({
   showClusterExtents,
   onToggleClusterExtents,
   tickCount,
+  lightPhase,
+  season,
   population,
   climate,
   onShowTutorial,
@@ -303,7 +307,7 @@ export default function Sidebar({
           <span className={`inline-block w-2 h-2 rounded-full ${backendOk ? 'bg-emerald-400' : 'bg-red-400'}`} />
           <h1 className="text-sm font-semibold tracking-wide">Life Simulation v3</h1>
         </div>
-        <p className="text-xs text-gray-400 mt-1">Milestone 5 — Survival loop</p>
+        <p className="text-xs text-gray-400 mt-1">Autonomous world viewer</p>
       </div>
 
       <section className="bg-panelSoft rounded p-3">
@@ -448,10 +452,11 @@ export default function Sidebar({
           const ticksPerDay = meta?.simulation.ticksPerDay ?? 360;
           const minute = Math.floor((tickCount % ticksPerDay) * 1440 / ticksPerDay);
           const hour = Math.floor(minute / 60);
-          return `Day ${Math.floor(tickCount / ticksPerDay) + 1}, ${String(hour).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')} (${hour >= 6 && hour < 18 ? 'day' : 'night'})`;
+          return `Day ${Math.floor(tickCount / ticksPerDay) + 1}, ${String(hour).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')} (${lightPhase ?? (hour >= 6 && hour < 18 ? 'day' : 'night')})`;
         })())}
+        {season && row('season', `${season.season}, year ${season.year} · day ${season.dayOfSeason}`)}
         {climate && row('weather', climate.weather.replaceAll('_', ' '))}
-        {climate && row('sea-level air', `${climate.temperatureC.toFixed(1)}°C`)}
+        {climate && row('equator air', `${climate.temperatureC.toFixed(1)}°C`)}
         <div className="text-xs text-gray-500 pt-1">
           Running automatically
         </div>

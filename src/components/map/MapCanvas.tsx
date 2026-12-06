@@ -1,5 +1,7 @@
 'use client';
 
+import { terrainTintTemperature } from '@/lib/terrainTemperature';
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AgentDetail, AgentInViewEntity, ObjectCatalog, ObjectDefinition, WorldObject, WorldMeta } from '@/lib/types';
 import {
@@ -32,6 +34,7 @@ export interface HoverInfo {
 interface Props {
   meta: WorldMeta;
   lightLevel?: number;
+  temperatureC?: number;
   objectCatalog?: ObjectCatalog | null;
   layer: LayerKey;
   showChunkGrid?: boolean;
@@ -55,6 +58,7 @@ interface Props {
 export default function MapCanvas({
   meta,
   lightLevel = 1,
+  temperatureC,
   objectCatalog,
   layer,
   showChunkGrid,
@@ -74,6 +78,8 @@ export default function MapCanvas({
   onSelectObject,
   onSelectAgent,
 }: Props) {
+  const tintC = terrainTintTemperature(temperatureC, meta.temperatureModel, layer,
+    meta.terrain.maxHeight - meta.terrain.seaLevel);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
 
@@ -253,8 +259,8 @@ export default function MapCanvas({
         const entry = chunksRef.current.get(chunkKey(wcx, wcy));
         if (!entry || entry.status !== 'ready' || !entry.data) continue;
 
-        if (!entry.canvas || entry.renderedLayer !== layer) {
-          paintChunkCanvas(entry, layer);
+        if (!entry.canvas || entry.renderedLayer !== layer || entry.renderedTemperatureC !== tintC) {
+          paintChunkCanvas(entry, layer, wcy, tintC);
         }
         if (entry.canvas) {
           ctx.drawImage(
@@ -371,7 +377,7 @@ export default function MapCanvas({
       }
     }
   }, [
-    meta, lightLevel, size, cs, camera, layer, visibleChunks, chunksW, chunksH,
+    meta, lightLevel, tintC, size, cs, camera, layer, visibleChunks, chunksW, chunksH,
     showChunkGrid, showObjects, showVision, showClusterExtents,
     objectsInView, selectedObject, objectDefinitions, renderAgents, selectedAgentId,
     selectedAgentPath, selectedAgent, animationFrame, selected,

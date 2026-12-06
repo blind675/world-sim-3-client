@@ -154,6 +154,7 @@ export default function HomePage() {
           <MapCanvas
             meta={meta}
             lightLevel={lightLevel}
+            temperatureC={climate?.temperatureC}
             objectCatalog={objectCatalog}
             layer={layer}
             showChunkGrid={showChunkGrid}
@@ -189,7 +190,10 @@ export default function HomePage() {
         <div className="pointer-events-none absolute left-3 z-20 flex flex-col gap-2 md:left-4" style={{ top: 'calc(env(safe-area-inset-top) + 12px)' }}>
           <button onClick={() => setFinderOpen(true)} className="pointer-events-auto min-h-11 rounded-xl border border-amber-300/60 bg-gray-900/95 px-4 text-sm font-semibold text-amber-200 shadow-lg">Find agent</button>
           <button onClick={() => setMobilePanelOpen(value => !value)} className="pointer-events-auto min-h-11 rounded-xl border border-white/20 bg-gray-900/95 px-4 text-sm font-semibold text-white shadow-lg md:hidden">{mobilePanelOpen ? 'Hide details' : 'Layers & details'}</button>
-          {season && <span className="w-fit rounded-lg border border-white/20 bg-gray-900/85 px-3 py-1.5 text-xs font-medium capitalize text-white shadow-lg">{season.season} · Year {season.year}</span>}
+          {(season || climate) && <div className="w-fit rounded-lg border border-white/20 bg-gray-900/85 px-3 py-1.5 text-xs font-medium text-white shadow-lg">
+            {season && <div className="capitalize">{season.season} · Year {season.year}</div>}
+            {climate && <div>Equator {climate.temperatureC.toFixed(1)}°C</div>}
+          </div>}
         </div>
         {agentMessage && <div role="status" className="absolute bottom-16 left-3 right-3 z-20 rounded-lg bg-gray-900/95 p-3 text-sm text-amber-200 md:right-auto">{agentMessage}</div>}
       </main>

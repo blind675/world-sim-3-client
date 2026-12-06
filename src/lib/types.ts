@@ -1,3 +1,5 @@
+import type { TemperatureModel } from './terrainTemperature';
+
 export type WrapMode = 'toroidal';
 
 export interface WorldMeta {
@@ -7,6 +9,7 @@ export interface WorldMeta {
   cellSize: number;
   chunkSize: number;
   wrapMode: WrapMode;
+  temperatureModel?: TemperatureModel;
   terrain: {
     minHeight: number;
     maxHeight: number;

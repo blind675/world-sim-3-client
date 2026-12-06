@@ -4,6 +4,7 @@ import type { LayerName, WorldMeta } from '@/lib/types';
 import { chunkKey, wrapIndex, visibleChunkRange } from '@/lib/mapCamera';
 import type { Camera } from '@/lib/mapCamera';
 import { heightColor, groundColor, waterDepthColor } from '@/lib/color';
+import { rowTemperature, tintTerrain } from '@/lib/terrainTemperature';
 
 export interface ChunkData {
   height: Float32Array;
@@ -19,6 +20,7 @@ export interface ChunkEntry {
   data?: ChunkData;
   canvas?: HTMLCanvasElement; // cached colour render for the current layer
   renderedLayer?: LayerKey;
+  renderedTemperatureC?: number;
 }
 
 const ALL_LAYERS: LayerName[] = ['height', 'groundType', 'waterDepth', 'moveCost'];
@@ -105,7 +107,7 @@ export function useChunkCache({ meta, camera, size }: UseChunkCacheOptions) {
 
   // ---- Paint chunk data to an offscreen canvas for the active layer ----
   const paintChunkCanvas = useCallback(
-    (entry: ChunkEntry, forLayer: LayerKey) => {
+    (entry: ChunkEntry, forLayer: LayerKey, chunkY: number, temperatureC: number | undefined) => {
       if (!entry.data) return;
       const canvas = entry.canvas ?? document.createElement('canvas');
       canvas.width = cs;
@@ -116,8 +118,11 @@ export function useChunkCache({ meta, camera, size }: UseChunkCacheOptions) {
       const d = img.data;
       const { height: hs, groundType: gs, waterDepth: ws } = entry.data;
       const { minHeight, maxHeight, seaLevel } = meta.terrain;
+      const model = meta.temperatureModel;
 
       for (let j = 0; j < cs; j++) {
+        const rowC = temperatureC !== undefined && model
+          ? rowTemperature(temperatureC, chunkY * cs + j, meta.height, model) : undefined;
         for (let i = 0; i < cs; i++) {
           const idx = j * cs + i;
           let r = 0, g = 0, b = 0;
@@ -133,6 +138,10 @@ export function useChunkCache({ meta, camera, size }: UseChunkCacheOptions) {
               r = Math.round(hr * 0.5); g = Math.round(hg * 0.5); b = Math.round(hb * 0.5);
             }
           }
+          if (rowC !== undefined && model && ws[idx] === 0) {
+            const localC = rowC - Math.max(0, hs[idx] - seaLevel) * model.elevationCoolingCPerMetre;
+            [r, g, b] = tintTerrain(r, g, b, localC);
+          }
           d[4 * idx] = r;
           d[4 * idx + 1] = g;
           d[4 * idx + 2] = b;
@@ -142,8 +151,9 @@ export function useChunkCache({ meta, camera, size }: UseChunkCacheOptions) {
       ctx.putImageData(img, 0, 0);
       entry.canvas = canvas;
       entry.renderedLayer = forLayer;
+      entry.renderedTemperatureC = temperatureC;
     },
-    [cs, meta.terrain],
+    [cs, meta.height, meta.terrain, meta.temperatureModel],
   );
 
   // ---- Loading stats ----

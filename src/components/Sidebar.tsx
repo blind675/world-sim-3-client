@@ -11,6 +11,7 @@ import type {
 } from '@/lib/types';
 import type { HoverInfo } from './MapCanvas';
 import { MemoryModal } from './MemoryModal';
+import { rowTemperature } from '@/lib/terrainTemperature';
 
 interface Props {
   meta: WorldMeta | null;
@@ -293,6 +294,11 @@ export default function Sidebar({
   const selectedRef = useRef<HTMLElement | null>(null);
   const selectedId = selectedAgent?.id;
   const selectedDefinition = objectCatalog?.definitions.find(definition => definition.id === (selectedObject?.definitionId ?? selectedObject?.type));
+  const temperatureModel = meta?.temperatureModel;
+  const selectedTileTemperature = meta && temperatureModel && climate && selected?.height != null
+    ? rowTemperature(climate.temperatureC, selected.worldY, meta.height, temperatureModel)
+      - Math.max(0, selected.height - meta.terrain.seaLevel) * temperatureModel.elevationCoolingCPerMetre
+    : undefined;
   const carriedFruit = selectedAgent?.inventory?.[0];
   const carriedSourceName = carriedFruit && (objectCatalog?.definitions.find(definition => definition.id === carriedFruit.definitionId)?.name ?? 'food source');
   useEffect(() => {
@@ -346,6 +352,9 @@ export default function Sidebar({
             </button>
           ))}
         </div>
+        {temperatureModel && layer !== 'waterDepth' && <p className="mt-2 text-xs text-gray-400">
+          Pale ground near freezing · amber above 28°C
+        </p>}
       </section>
 
       <section className="bg-panelSoft rounded p-3 flex flex-col gap-2">
@@ -519,6 +528,7 @@ export default function Sidebar({
             <div className="text-xs font-medium text-gray-400 mb-2">Tile</div>
             {row('x, y', `${selected.worldX}, ${selected.worldY}`)}
             {row('height', selected.height != null ? `${selected.height.toFixed(2)} m` : '—')}
+            {selectedTileTemperature !== undefined && row('local air', `≈ ${selectedTileTemperature.toFixed(1)}°C`)}
             {row('ground', selected.groundType ?? '—')}
             {row('water', selected.waterDepth != null ? `${selected.waterDepth.toFixed(2)} m` : '—')}
             {row('move cost', selected.moveCost != null ? selected.moveCost.toFixed(2) : '∞')}

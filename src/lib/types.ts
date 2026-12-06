@@ -270,6 +270,8 @@ export interface CarriedFruit {
 }
 
 export interface AgentDetail extends AgentSummary {
+  airHumidityPct?: number;
+  soilMoisturePct?: number | null;
   currentTick: number;
   isMoving: boolean;
   movementStartPos: { x: number; y: number } | null;
@@ -307,6 +309,8 @@ export interface DeathRecord {
 }
 
 export interface CellResponse {
+  airHumidityPct?: number;
+  soilMoisturePct?: number | null;
   x: number;
   y: number;
   height: number;

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type {
   AgentDetail,
   AgentInViewEntity,
+  CellResponse,
   MemoryEntry,
   ObjectCatalog,
   WorldMeta,
@@ -19,6 +20,7 @@ interface Props {
   layer: 'height' | 'groundType' | 'waterDepth';
   onLayer: (l: 'height' | 'groundType' | 'waterDepth') => void;
   selected: HoverInfo | null;
+  tileDetail: CellResponse | null;
   selectedObject: WorldObject | null;
   selectedAgent: AgentDetail | null;
   following: boolean;
@@ -270,6 +272,7 @@ export default function Sidebar({
   layer,
   onLayer,
   selected,
+  tileDetail,
   selectedObject,
   selectedAgent,
   following,
@@ -509,6 +512,8 @@ export default function Sidebar({
             {row('sleep rhythm', selectedAgent.traits.circadianType ?? '—')}
             {row('vision', `${selectedAgent.effectiveVisionRange ?? selectedAgent.traits.visionRange} / ${selectedAgent.traits.visionRange} cells`)}
             {selectedAgent.temperatureC !== undefined && row('local air', `${selectedAgent.temperatureC.toFixed(1)}°C`)}
+            {selectedAgent.airHumidityPct != null && row('air humidity', `${selectedAgent.airHumidityPct}%`)}
+            {selectedAgent.soilMoisturePct != null && row('soil moisture', `${selectedAgent.soilMoisturePct}%`)}
             {row('walking pace', `${selectedAgent.moveCellsPerStep ?? 1} cells / 2 ticks`)}
 
             <NeedsPanel agent={selectedAgent} />
@@ -529,6 +534,8 @@ export default function Sidebar({
             {row('x, y', `${selected.worldX}, ${selected.worldY}`)}
             {row('height', selected.height != null ? `${selected.height.toFixed(2)} m` : '—')}
             {selectedTileTemperature !== undefined && row('local air', `≈ ${selectedTileTemperature.toFixed(1)}°C`)}
+            {tileDetail?.airHumidityPct != null && row('air humidity', `${tileDetail.airHumidityPct}%`)}
+            {tileDetail?.soilMoisturePct != null && row('soil moisture', `${tileDetail.soilMoisturePct}%`)}
             {row('ground', selected.groundType ?? '—')}
             {row('water', selected.waterDepth != null ? `${selected.waterDepth.toFixed(2)} m` : '—')}
             {row('move cost', selected.moveCost != null ? selected.moveCost.toFixed(2) : '∞')}

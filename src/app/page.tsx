@@ -6,10 +6,11 @@ import Sidebar from '@/components/Sidebar';
 import TutorialModal from '@/components/TutorialModal';
 import StatisticsModal from '@/components/StatisticsModal';
 import AgentFinder from '@/components/AgentFinder';
-import { BACKEND_URL, fetchAgent, fetchMeta, fetchObjectCatalog, fetchTickCount } from '@/lib/api';
+import { BACKEND_URL, fetchAgent, fetchCell, fetchMeta, fetchObjectCatalog, fetchTickCount } from '@/lib/api';
 import type {
   AgentDetail,
   AgentInViewEntity,
+  CellResponse,
   ObjectCatalog,
   WorldMeta,
   WorldObject,
@@ -21,6 +22,7 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null);
   const [layer, setLayer] = useState<'height' | 'groundType' | 'waterDepth'>('height');
   const [selected, setSelected] = useState<HoverInfo | null>(null);
+  const [tileDetail, setTileDetail] = useState<CellResponse | null>(null);
   const [selectedObject, setSelectedObject] = useState<WorldObject | null>(null);
   const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
   const [selectedAgent, setSelectedAgent] = useState<AgentDetail | null>(null);
@@ -79,6 +81,17 @@ export default function HomePage() {
     return () => ac.abort();
   }, [selectedAgentId, refreshKey, tickCount]);
 
+  useEffect(() => {
+    if (!selected || selectedAgentId || selectedObject) return;
+    const request = new AbortController();
+    fetchCell(selected.worldX, selected.worldY, request.signal).then(cell => {
+      if (!request.signal.aborted) setTileDetail(cell);
+    }).catch(() => {
+      if (!request.signal.aborted) setTileDetail(null);
+    });
+    return () => request.abort();
+  }, [selected, selectedAgentId, selectedObject, refreshKey, tickCount]);
+
   // Fetch tick count at SIM_TICK_MS interval
   useEffect(() => {
     let active = true;
@@ -91,6 +104,7 @@ export default function HomePage() {
         if (active) {
           if (tickInfo.worldId && worldIdRef.current && tickInfo.worldId !== worldIdRef.current) {
             setSelected(null);
+            setTileDetail(null);
             setSelectedObject(null);
             setSelectedAgentId(null);
             setSelectedAgent(null);
@@ -204,6 +218,8 @@ export default function HomePage() {
         layer={layer}
         onLayer={setLayer}
         selected={selected}
+        tileDetail={tileDetail && selected && tileDetail.x === selected.worldX && tileDetail.y === selected.worldY
+          ? tileDetail : null}
         selectedObject={selectedObject}
         selectedAgent={selectedAgent}
         following={following}

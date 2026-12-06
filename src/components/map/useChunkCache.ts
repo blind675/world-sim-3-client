@@ -4,7 +4,7 @@ import type { LayerName, WorldMeta } from '@/lib/types';
 import { chunkKey, wrapIndex, visibleChunkRange } from '@/lib/mapCamera';
 import type { Camera } from '@/lib/mapCamera';
 import { heightColor, groundColor, waterDepthColor } from '@/lib/color';
-import { rowTemperature, tintTerrain } from '@/lib/terrainTemperature';
+import { elevationTemperatureOffset, rowTemperature, tintTerrain } from '@/lib/terrainTemperature';
 
 export interface ChunkData {
   height: Float32Array;
@@ -139,7 +139,7 @@ export function useChunkCache({ meta, camera, size }: UseChunkCacheOptions) {
             }
           }
           if (rowC !== undefined && model && ws[idx] === 0) {
-            const localC = rowC - Math.max(0, hs[idx] - seaLevel) * model.elevationCoolingCPerMetre;
+            const localC = rowC + elevationTemperatureOffset(hs[idx] - seaLevel, model);
             [r, g, b] = tintTerrain(r, g, b, localC);
           }
           d[4 * idx] = r;

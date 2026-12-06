@@ -11,7 +11,7 @@ import type {
 } from '@/lib/types';
 import type { HoverInfo } from './MapCanvas';
 import { MemoryModal } from './MemoryModal';
-import { rowTemperature } from '@/lib/terrainTemperature';
+import { elevationTemperatureOffset, rowTemperature } from '@/lib/terrainTemperature';
 
 interface Props {
   meta: WorldMeta | null;
@@ -297,7 +297,7 @@ export default function Sidebar({
   const temperatureModel = meta?.temperatureModel;
   const selectedTileTemperature = meta && temperatureModel && climate && selected?.height != null
     ? rowTemperature(climate.temperatureC, selected.worldY, meta.height, temperatureModel)
-      - Math.max(0, selected.height - meta.terrain.seaLevel) * temperatureModel.elevationCoolingCPerMetre
+      + elevationTemperatureOffset(selected.height - meta.terrain.seaLevel, temperatureModel)
     : undefined;
   const carriedFruit = selectedAgent?.inventory?.[0];
   const carriedSourceName = carriedFruit && (objectCatalog?.definitions.find(definition => definition.id === carriedFruit.definitionId)?.name ?? 'food source');
